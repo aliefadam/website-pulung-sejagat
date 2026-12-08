@@ -1,0 +1,11 @@
+{
+  "name": "Pulung Sejagat",
+  "short_name": "Pulung Sejagat",
+  "description": "Kretek Nusantara dari Kudus.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#11100E",
+  "theme_color": "#11100E",
+  "lang": "id-ID",
+  "icons": [{"src": "/favicon.ico", "sizes": "48x48 64x64 128x128 256x256", "type": "image/x-icon"}]
+}

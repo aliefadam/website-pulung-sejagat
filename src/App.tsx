@@ -45,8 +45,64 @@ export default function App() {
     [selectedCategory, selectedIntensity, searchQuery]
   );
 
+  const siteUrl = import.meta.env.VITE_SITE_URL || 'https://pulungsejagat.com';
+  const structuredData = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': `${siteUrl}/#organization`,
+          name: 'Pulung Sejagat',
+          url: siteUrl,
+          logo: `${siteUrl}/assets/aistudio/WhatsApp_Image_2026-12-06_at_09.17.07_a478783e.jpeg`,
+          email: 'mailto:pulungsejagat07@gmail.com',
+          telephone: '+6285225993347',
+          sameAs: ['https://instagram.com/pulungsejagat', 'https://facebook.com/pulungsejagat', 'https://www.tiktok.com/@pulungsejagat33'],
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: 'Jl. Ring Road Utara, Klumpit No. 077',
+            addressLocality: 'Gebog',
+            addressRegion: 'Jawa Tengah',
+            postalCode: '59333',
+            addressCountry: 'ID',
+          },
+        },
+        {
+          '@type': 'WebSite',
+          '@id': `${siteUrl}/#website`,
+          name: 'Pulung Sejagat',
+          url: siteUrl,
+          inLanguage: 'id-ID',
+          publisher: { '@id': `${siteUrl}/#organization` },
+        },
+        {
+          '@type': 'WebPage',
+          '@id': `${siteUrl}/#webpage`,
+          name: 'Pulung Sejagat | Kretek Nusantara dari Kudus',
+          url: siteUrl,
+          isPartOf: { '@id': `${siteUrl}/#website` },
+          about: { '@id': `${siteUrl}/#organization` },
+          inLanguage: 'id-ID',
+        },
+        {
+          '@type': 'ItemList',
+          name: 'Koleksi Produk Pulung Sejagat',
+          itemListElement: PRODUCTS.map((product, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: product.name,
+            url: `${siteUrl}/#${product.slug}`,
+          })),
+        },
+      ],
+    }),
+    [siteUrl]
+  );
+
   return (
     <div className="min-h-screen bg-[#11100E] text-[#F3EFE6]" data-testid="storefront-shell">
+      <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       {/* Slim Static Government Compliance Strip */}
       <div className="bg-[#0C0B0A] border-b border-[#F3EFE6]/10 px-6 py-2 text-center">
         <p className="text-[11px] sm:text-xs text-[#D6D0C4] tracking-wide">
