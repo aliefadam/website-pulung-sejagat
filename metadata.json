@@ -1,0 +1,8 @@
+{
+  "name": "Remix SmokeGuard Elite",
+  "description": "An elegant tobacco showcase featuring rigorous age verification to ensure secure and responsible access for adult consumers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
