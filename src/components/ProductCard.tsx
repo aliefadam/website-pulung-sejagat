@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Product } from '../data/products';
-import { formatRupiah } from '../utils/catalog';
+import { getCategoryLabel, getProductPriceSummary } from '../utils/catalog';
 
 interface ProductCardProps {
   product: Product;
@@ -41,9 +41,7 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
         <div className="space-y-2">
           {/* Unboxed Metadata Kicker (Zero-Pill Rule) */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#A39E93]">
-            <span className="whitespace-nowrap">{product.category}</span>
-            <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">Intensitas {product.intensity}</span>
+            <span className="whitespace-nowrap">{getCategoryLabel(product.category)}</span>
           </div>
 
           <h3 className="font-display text-2xl font-semibold text-[#F3EFE6] leading-snug">
@@ -62,19 +60,16 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
         <div className="pt-4 border-t border-[#F3EFE6]/10 flex items-center justify-between gap-4">
           <div className="min-w-0 space-y-0.5">
             <p className="text-xs text-[#8E897E] font-mono tabular-nums">
-              {product.sticksPerPack} btg · {product.tarMg} mg Tar
+              {product.stickVariantsLabel} btg
             </p>
             {(() => {
-              const pack = product.variants.find((variant) => variant.id === 'pack');
-              if (pack?.suggestedUserPrice != null) {
-                return (
-                  <p className="text-xs font-mono tabular-nums text-[#C8A064]">
-                    {formatRupiah(pack.suggestedUserPrice)}{' '}
-                    <span className="text-[#8E897E]">/ bks</span>
-                  </p>
-                );
-              }
-              return null;
+              const priceSummary = getProductPriceSummary(product);
+              if (!priceSummary) return null;
+              return (
+                <p className="text-xs font-mono tabular-nums text-[#C8A064]">
+                  {priceSummary}
+                </p>
+              );
             })()}
           </div>
 

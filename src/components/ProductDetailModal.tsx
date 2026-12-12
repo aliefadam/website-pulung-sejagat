@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import type { Product } from '../data/products';
-import { formatRupiah } from '../utils/catalog';
+import { formatRupiah, getCategoryLabel, getVariantPriceLabel } from '../utils/catalog';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -63,7 +63,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <p className="text-xs text-[#C8A064]">
-                  {product.category} · Intensitas {product.intensity}
+                  {getCategoryLabel(product.category)}
                 </p>
                 <h2
                   id="pdp-title"
@@ -86,7 +86,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
             <p className="text-sm text-[#D6D0C4] leading-relaxed">{product.description}</p>
 
             {/* Technical Tobacco Specs */}
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 py-4 border-y border-[#F3EFE6]/10 text-xs">
+            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-3 py-4 border-y border-[#F3EFE6]/10 text-xs">
               <div>
                 <dt className="text-[#8E897E]">Asal Tembakau</dt>
                 <dd className="text-[#F3EFE6] mt-0.5 font-medium">{product.tobaccoOrigin}</dd>
@@ -96,12 +96,6 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                 <dd className="text-[#F3EFE6] mt-0.5 font-medium">{product.cloveOrigin}</dd>
               </div>
               <div>
-                <dt className="text-[#8E897E]">Kadar Tar / Nikotin</dt>
-                <dd className="text-[#F3EFE6] mt-0.5 font-mono tabular-nums">
-                  {product.tarMg} mg / {product.nicotineMg.toFixed(1)} mg
-                </dd>
-              </div>
-              <div>
                 <dt className="text-[#8E897E]">Lama Penuaan Daun</dt>
                 <dd className="text-[#F3EFE6] mt-0.5 font-mono tabular-nums">
                   {product.agingMonths} Bulan
@@ -109,12 +103,13 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
               </div>
             </dl>
 
-            {/* Variant Selector & Official 2026 Pricing */}
+            {/* Variant Selector & Official Pricing */}
             <div className="space-y-3">
               <span className="block text-xs text-[#A39E93]">Varian Kemasan &amp; Harga</span>
               <div className="grid grid-cols-2 gap-3">
                 {product.variants.map((variant) => {
                   const active = variant.id === activeVariant.id;
+                  const variantPrice = getVariantPriceLabel(product, variant.id);
                   return (
                     <button
                       key={variant.id}
@@ -129,11 +124,16 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                     >
                       <span className="block text-xs font-semibold">{variant.name}</span>
                       <span className="block font-mono text-xs mt-1 tabular-nums text-[#C8A064]">
-                        {variant.totalSticks} Batang
+                        {variant.id === 'pack'
+                          ? `${product.stickVariantsLabel} Batang`
+                          : product.stickVariantsLabel.includes('&') ||
+                              product.stickVariantsLabel.includes('/')
+                            ? '10 Bungkus / Slop'
+                            : `${variant.totalSticks} Batang`}
                       </span>
-                      {variant.suggestedUserPrice != null && (
+                      {variantPrice && (
                         <span className="block font-mono text-xs mt-1 tabular-nums text-[#F3EFE6]">
-                          {formatRupiah(variant.suggestedUserPrice)}
+                          {variantPrice}
                         </span>
                       )}
                     </button>
@@ -141,68 +141,105 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                 })}
               </div>
 
-              <div className="p-3.5 bg-[#11100E] border border-[#F3EFE6]/10 text-xs text-[#D6D0C4] leading-relaxed space-y-3">
-                <p>{activeVariant.detail}</p>
+              {(() => {
+                const activePrice = getVariantPriceLabel(product, activeVariant.id);
+                const showVariantWholesale =
+                  activeVariant.wholesalePrice != null &&
+                  activeVariant.suggestedUserPrice != null &&
+                  (!product.pricingTiers ||
+                    product.pricingTiers.every((tier) => tier.wholesale != null));
 
-                {activeVariant.wholesalePrice != null && activeVariant.suggestedUserPrice != null && (
-                  <div className="pt-3 border-t border-[#F3EFE6]/10 space-y-2">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <span className="block text-[11px] text-[#8E897E]">Harga WS</span>
-                        <span className="block font-mono tabular-nums text-[#F3EFE6] font-medium mt-0.5">
-                          {formatRupiah(activeVariant.wholesalePrice)}
-                        </span>
+                return (
+                  <div className="p-3.5 bg-[#11100E] border border-[#F3EFE6]/10 text-xs text-[#D6D0C4] leading-relaxed space-y-3">
+                    <p>{activeVariant.detail}</p>
+
+                    {showVariantWholesale ? (
+                      <div className="pt-3 border-t border-[#F3EFE6]/10 space-y-2">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <span className="block text-[11px] text-[#8E897E]">Harga WS</span>
+                            <span className="block font-mono tabular-nums text-[#F3EFE6] font-medium mt-0.5">
+                              {formatRupiah(activeVariant.wholesalePrice!)}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="block text-[11px] text-[#8E897E]">Saran User</span>
+                            <span className="block font-mono tabular-nums text-[#C8A064] font-semibold mt-0.5">
+                              {formatRupiah(activeVariant.suggestedUserPrice!)}
+                            </span>
+                          </div>
+                        </div>
+                        {activeVariant.id === 'carton' && (
+                          <p className="text-[11px] text-[#8E897E]">
+                            Kalkulasi 10 bungkus tersegel (1 slop).
+                          </p>
+                        )}
                       </div>
-                      <div>
-                        <span className="block text-[11px] text-[#8E897E]">Saran User</span>
-                        <span className="block font-mono tabular-nums text-[#C8A064] font-semibold mt-0.5">
-                          {formatRupiah(activeVariant.suggestedUserPrice)}
-                        </span>
-                      </div>
+                    ) : (
+                      activePrice && (
+                        <div className="pt-3 border-t border-[#F3EFE6]/10 space-y-1">
+                          <span className="block text-[11px] text-[#8E897E]">
+                            {activeVariant.id === 'carton'
+                              ? 'Harga Kemasan Slop (10 Bungkus)'
+                              : 'Harga per Bungkus'}
+                          </span>
+                          <span className="block font-mono tabular-nums text-[#C8A064] font-semibold">
+                            {activePrice}
+                          </span>
+                        </div>
+                      )
+                    )}
+                  </div>
+                );
+              })()}
+
+              {product.pricingTiers && product.pricingTiers.length > 0 && (() => {
+                const showWholesale = product.pricingTiers.every((tier) => tier.wholesale != null);
+                return (
+                  <div className="p-3.5 bg-[#11100E] border border-[#F3EFE6]/10 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-[#C8A064]">
+                        {product.pricingNote
+                          ? 'Daftar Harga Resmi 2026 (Per Bungkus)'
+                          : 'Daftar Harga Kemasan (Per Bungkus)'}
+                      </span>
+                      {product.pricingNote && (
+                        <span className="text-[10px] text-[#8E897E]">{product.pricingNote}</span>
+                      )}
                     </div>
-                    {activeVariant.id === 'carton' && (
-                      <p className="text-[11px] text-[#8E897E]">
-                        Kalkulasi 10 bungkus tersegel (1 slop).
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {product.pricingTiers && product.pricingTiers.length > 0 && (
-                <div className="p-3.5 bg-[#11100E] border border-[#F3EFE6]/10 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-[#C8A064]">
-                      Daftar Harga Resmi 2026 (Per Bungkus)
-                    </span>
-                    {product.pricingNote && (
-                      <span className="text-[10px] text-[#8E897E]">{product.pricingNote}</span>
-                    )}
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-[11px] border-collapse">
-                      <thead>
-                        <tr className="border-b border-[#F3EFE6]/10 text-[#8E897E]">
-                          <th className="py-1.5 pr-3 font-normal">Varian</th>
-                          <th className="py-1.5 px-2 font-normal text-right">WS</th>
-                          <th className="py-1.5 pl-2 font-normal text-right">User</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#F3EFE6]/10 font-mono tabular-nums">
-                        {product.pricingTiers.map((tier) => (
-                          <tr key={tier.label} className="text-[#D6D0C4]">
-                            <td className="py-1.5 pr-3 font-sans">{tier.label}</td>
-                            <td className="py-1.5 px-2 text-right">{formatRupiah(tier.wholesale)}</td>
-                            <td className="py-1.5 pl-2 text-right text-[#C8A064]">
-                              {formatRupiah(tier.suggestedUser)}
-                            </td>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-[11px] border-collapse">
+                        <thead>
+                          <tr className="border-b border-[#F3EFE6]/10 text-[#8E897E]">
+                            <th className="py-1.5 pr-3 font-normal">Varian</th>
+                            {showWholesale && (
+                              <th className="py-1.5 px-2 font-normal text-right">WS</th>
+                            )}
+                            <th className="py-1.5 pl-2 font-normal text-right">
+                              {showWholesale ? 'User' : 'Harga'}
+                            </th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-[#F3EFE6]/10 font-mono tabular-nums">
+                          {product.pricingTiers.map((tier) => (
+                            <tr key={tier.label} className="text-[#D6D0C4]">
+                              <td className="py-1.5 pr-3 font-sans">{tier.label}</td>
+                              {showWholesale && (
+                                <td className="py-1.5 px-2 text-right">
+                                  {formatRupiah(tier.wholesale!)}
+                                </td>
+                              )}
+                              <td className="py-1.5 pl-2 text-right text-[#C8A064]">
+                                {formatRupiah(tier.suggestedUser)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
           </div>
 

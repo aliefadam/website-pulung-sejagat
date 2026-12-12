@@ -17,9 +17,9 @@ import { Footer } from './components/Footer';
 
 const CATEGORIES: Array<{ value: 'Semua' | ProductCategory; label: string }> = [
   { value: 'Semua', label: 'Semua' },
-  { value: 'Kretek Filter', label: 'Filter' },
-  { value: 'Kretek Tangan', label: 'Kretek' },
   { value: 'Edisi Terbatas', label: 'Sugar Series' },
+  { value: 'Kretek Tangan', label: 'Rokok Kretek' },
+  { value: 'Kretek Filter', label: 'Rokok Filter' },
 ];
 
 const INTENSITIES: Array<{ value: 'Semua' | ProductIntensity; label: string }> = [
